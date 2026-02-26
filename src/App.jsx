@@ -16,6 +16,7 @@ import Badges from './components/Badges';
 const App = () => {
   const [currentScreen, setCurrentScreen] = useState('splash');
   const [isSecure, setIsSecure] = useState(true);
+  const [voiceInput, setVoiceInput] = useState('');
 
   useEffect(() => {
     if (currentScreen === 'splash') {
@@ -27,12 +28,15 @@ const App = () => {
   const screens = {
     splash: <SplashScreen />,
     onboarding: <Onboarding onComplete={() => setCurrentScreen('chat')} />,
-    chat: <ChatScreen onNavigate={setCurrentScreen} />,
+    chat: <ChatScreen onNavigate={setCurrentScreen} voiceInput={voiceInput} onClearVoiceInput={() => setVoiceInput('')} />,
     privacy: <PrivacyDashboard onBack={() => setCurrentScreen('chat')} onNavigate={setCurrentScreen} />,
     context: <ContextScreen onBack={() => setCurrentScreen('chat')} />,
     comparison: <ComparisonScreen onBack={() => setCurrentScreen('chat')} />,
     security: <SecurityViz onBack={() => setCurrentScreen('chat')} />,
-    voice: <VoiceScreen onBack={() => setCurrentScreen('chat')} />,
+    voice: <VoiceScreen onBack={(text) => {
+      if (text) setVoiceInput(text);
+      setCurrentScreen('chat');
+    }} />,
     settings: <SettingsScreen onBack={() => setCurrentScreen('chat')} />,
     tasks: <TasksScreen onBack={() => setCurrentScreen('chat')} />,
     notes: <NotesScreen onBack={() => setCurrentScreen('chat')} />
@@ -44,7 +48,7 @@ const App = () => {
       <div className="relative w-[390px] h-[844px] bg-black rounded-[50px] shadow-2xl border-[8px] border-[#1A1A1A] overflow-hidden flex flex-col">
         {/* Notch */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-[#1A1A1A] rounded-b-2xl z-50"></div>
-        
+
         {/* Battery/Clock Statbar Simulation */}
         <div className="flex justify-between px-8 pt-4 pb-2 text-[10px] text-white/60 font-medium z-40">
           <span>9:41</span>
@@ -74,10 +78,10 @@ const App = () => {
 
         {/* Global Privacy Indicator (Persistent Footer or Floating) */}
         {currentScreen !== 'splash' && currentScreen !== 'onboarding' && (
-           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 glass rounded-full flex items-center gap-2 z-50 pointer-events-none">
-             <div className={`w-2 h-2 rounded-full ${isSecure ? 'bg-success-green glow-green' : 'bg-warning-orange'}`}></div>
-             <span className="text-[10px] uppercase tracking-widest font-bold">100% On-Device</span>
-           </div>
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 glass rounded-full flex items-center gap-2 z-50 pointer-events-none">
+            <div className={`w-2 h-2 rounded-full ${isSecure ? 'bg-success-green glow-green' : 'bg-warning-orange'}`}></div>
+            <span className="text-[10px] uppercase tracking-widest font-bold">100% On-Device</span>
+          </div>
         )}
       </div>
 

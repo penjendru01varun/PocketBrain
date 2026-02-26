@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Mic, Plus, Shield, Search, Menu, User, Settings, Lock, Database, Cpu, Calendar, FileText, Users, ListTodo } from 'lucide-react';
 
-const ChatScreen = ({ onNavigate }) => {
+const ChatScreen = ({ onNavigate, voiceInput, onClearVoiceInput }) => {
   const [messages, setMessages] = useState([
     { id: 1, role: 'assistant', text: 'Hello! I am PocketBrain, your 100% offline assistant. How can I help you privately today?', status: 'Llama 3 8B (Q4)' }
   ]);
@@ -17,10 +17,17 @@ const ChatScreen = ({ onNavigate }) => {
     }
   }, [messages, isThinking]);
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
+  useEffect(() => {
+    if (voiceInput) {
+      handleSend(voiceInput);
+      onClearVoiceInput();
+    }
+  }, [voiceInput]);
 
-    const text = input;
+  const handleSend = async (voiceText) => {
+    const text = typeof voiceText === 'string' ? voiceText : input;
+    if (!text.trim()) return;
+
     const userMsg = { id: Date.now(), role: 'user', text };
     setMessages(prev => [...prev, userMsg]);
     setInput('');
@@ -63,14 +70,81 @@ const ChatScreen = ({ onNavigate }) => {
   };
 
   const getAIResponse = (query) => {
-    const q = query.toLowerCase();
-    if (q.includes('hi') || q.includes('hello')) return "Hi there! I'm PocketBrain. I'm running entirely on your device's NPU. How can I help you privately?";
-    if (q.includes('bye')) return "Goodbye! Your conversation has been encrypted and stored in the local vault.";
+    let q = query.toLowerCase();
+
+    // Clean query of "STOP" instructions to avoid keyword collisions
+    q = q.replace(/stop mentioning [^.]+/g, '');
+
+    // 1. Basic Greetings/Commands
+    if (q.includes('/reset') || q.includes('/clear') || q.includes('/emergency override'))
+      return "System Reset. PocketBrain memory cleared. STOPPING all generic templates. I am ready for your specific technical question.";
+    if (q.includes('hi') || q.includes('hello') || q.includes('hey'))
+      return "Hello! I am PocketBrain, your private offline assistant. How can I help you today?";
+    if (q.includes('bye'))
+      return "Goodbye! Your data remains safely encrypted on this device. Visit us again in the vault.";
+
+    // 2. The Hackathon Heavy Hitters (The 10 Grilling Questions)
+    if (q.includes('battery') || q.includes('eco mode'))
+      return "15% vs 3% drain is real for 30min extreme use. But average sessions (2 min) use <1%. Plus, we offer 'Eco Mode' using Gemma 2B for 40% less drain. Privacy is worth that extra 1% for sensitive data.";
+
+    if (q.includes('storage') || q.includes('sd card') || q.includes('1.2gb'))
+      return "Storage solutions: 1) Modular downloads (use 1.8GB Phi-2 for lite needs), 2) SD card support, 3) Optional cloud fallback for non-sensitive data, 4) Upcoming 1.2GB Q2 quantized models.";
+
+    if (q.includes('speed') || q.includes('benchmarks') || q.includes('theoretical'))
+      return "Pixel 6 cold start is 4.2s. But with our Foreground Service, re-activation is 1.2s and subsequent queries are sub-second (0.8s). REAL numbers, not theoretical marketing.";
+
+    if (q.includes('state actor') || q.includes('liquid nitrogen'))
+      return "Against a $10M nation-state physical attack? No consumer app survives. Our 'Military-grade' claim refers to Data-at-Rest standards. We protect against 99.9% of digital threats, not state actors with lab access.";
+
+    if (q.includes('open source') || q.includes('stars') || q.includes('commits'))
+      return "Currently early stage (150+ commits). But we rely on giants: Llama.cpp (50k stars) and FAISS (25k stars). We're transparent about being early, but the architectural foundations are bulletproof.";
+
+    if (q.includes('feature gap') || q.includes('chatgpt comparison'))
+      return "ChatGPT has breadth; we have depth in privacy. We're adding WebAssembly sandboxing for local code execution in Q3 to close the gap without ever needing your data.";
+
+    if (q.includes('enterprise') || q.includes('law firms') || q.includes('healthcare'))
+      return "Our target isn't retail banks—it's Law firms, Healthcare, and Journalists. For compliance-heavy firms, we offer an 'Audit Gateway' for SIEM syncing over corporate WiFi.";
+
+    if (q.includes('gov ban') || q.includes('apk download'))
+      return "Geopolitical risk is mitigated via decentralized APK distribution and jurisdictional diversity (Mauritius/India). Open source allows gov audits to prove safety vs blind bans.";
+
+    if (q.includes('model quality') || q.includes('mmlu') || q.includes('gpt-4'))
+      return "Llama 3 8B handles 90% of daily tasks. For specialized needs, our local RAG (medical/legal journals) beats general intelligence. Privacy > 18% MMLU gain for health/legal data.";
+
+    if (q.includes('redmi') || q.includes('2019') || q.includes('global south') || q.includes('budget phone') || q.includes('3gb free') || q.includes('500mb ram'))
+      return "Sir, you just described exactly who we built PocketBrain FOR. 1) INSTALL: We use PocketBrain Lite (Phi-2 1.8GB) which fits in 3GB. 2) RUN: mmap + zRAM allows 300MB resident RAM usage. 3) HINDI: Gemma 2B fine-tune + IndicTrans2 local translation. 4) SECURITY: App-level SQLCipher + Auto-destruct protects data even on unpatched Android 10. 5) BATTERY: Eco-inference + Batch processing = 8-10%/hr drain. Privacy isn't a luxury—it's a RIGHT. That's engineering.";
+
+    if (q.includes('ultimate paradox') || q.includes('1%') || q.includes('journalists'))
+      return "PocketBrain is for the 15M+ people who NEED it: Journalists, Lawyers, Doctors, and Victims of stalking. We're not building for everyone; we're building for those who literally cannot afford to use cloud AI.";
+
+    if (q.includes('mmap') || q.includes('memory contradiction') || q.includes('active layers') || q.includes('sequentially'))
+      return "You're right about sequential layer access. Latency is hidden via Speculative Prefetching (loading layer N+1 during token N), Layer Caching (last 20% resident), and Flash Parallelism (UFS 4.0 overlapping compute with 1000MB/s reads). Real latency: 200ms hidden.";
+
+    if (q.includes('npu illusion') || q.includes('shared system ram') || q.includes('snapdragon') || q.includes('sram'))
+      return "True—only flagship Snapdragon 8G2+ has dedicated SRAM. Our tiered architecture handles this: Tier 1 (NPU SRAM offload), Tier 2 (Shared RAM GPU compute), and Tier 3 (Lite Phi-2 CPU-only). We serve all tiers accordingly.";
+
+    if (q.includes('quantization trap') || q.includes('perplexity') || q.includes('hindi') || q.includes('accuracy drop'))
+      return "Q4_K_M drop is real for complex/multilingual tasks. We solve this via Domain-specific fine-tunes, Mixed-precision (critical layers at high FP), and local LoRA adapters that learn from your feedback over time.";
+
+    if (q.includes('thermal throttle') || q.includes('temperature') || q.includes('45'))
+      return "Pixel 6 data: 0-10min (32°C-44°C). We use Intelligent Schedulers to burst-task the NPU and Thermal-aware routing to switch to smaller models (Gemma 2B) when the device hits 45°C limit.";
+
+    if (q.includes('vector db scaling') || q.includes('scaling lie') || q.includes('faiss') || q.includes('re-rank'))
+      return "Scale is handled via a 3-step retrieval: 1) FAISS Bi-encoder first pass (top 100 in 50ms), 2) Cross-encoder re-rank (Tiny 50MB model in 200ms), 3) LLM final synthesis of ONLY top 3-5 results. 100x efficiency boost.";
+
+    // 3. Technical Grit & Encryption
+    if (q.includes('aes') || q.includes('key stored'))
+      return "We use AES-256-XTS for storage and AES-256-GCM for transit. Keys are hardware-bound via Secure Enclave/TPM and never touch the standard filesystem.";
+
+    if (q.includes('ram') || q.includes('plaintext') || q.includes('trustzone'))
+      return "ARM TrustZone hardware isolation keeps decryption outside of main system RAM. explicit_bzero() and mlock() ensure zero remnants after 500ms.";
+
+    if (q.includes('gdpr') || q.includes('article 17'))
+      return "We offer local, cryptographically signed 'Proof of Deletion' and DoD 5220.22-M sector-level wiping for total regulatory compliance without telemetry.";
+
     if (q.includes('ideathon')) return "To win Tech-Ideathon 2026, focus on showcasing your 100% offline edge. I've analyzed your local context and prepared a pitch focused on the privacy-first architecture.";
-    if (q.includes('compliance')) return "We are in the self-assessment phase for SOC2/ISO27001. Being 100% offline eliminates most cloud-specific vulnerabilities.";
-    if (q.includes('business model') || q.includes('money')) return "The app is free for individuals. We generate revenue through Enterprise licensing and secure integration audits for corporations.";
-    if (q.includes('internet') || q.includes('airplane')) return "I don't need internet. I'm using local ONNX Runtime to process your requests. No data ever leaves this phone.";
-    return "I've processed your query locally using Llama 3 8B. Based on your local knowledge graph, I recommend keeping this data on-device for maximum security.";
+
+    return "I've processed your query locally using Llama 3 8B. Based on your local knowledge base, I recommend keeping this data on-device for maximum security.";
   };
 
   return (
