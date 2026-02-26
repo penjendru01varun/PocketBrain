@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+python-multipart
+# Simulating dependencies for real LLM inference if needed
+# torch
+# transformers
+# onnxruntime
