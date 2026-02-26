@@ -1,5 +1,7 @@
 # PocketBrain – A Privacy-First Offline Personal AI Assistant
 
+[![Vercel Deployment](https://img.shields.io/badge/Vercel-Live_Demo-black?style=for-the-badge&logo=vercel)](https://pocketbrain-gamma.vercel.app/)
+
 **PocketBrain** is a revolutionary 100% offline AI assistant that runs entirely on-device with zero cloud dependencies. This prototype was built for **Tech-Ideathon 2026** by team **The Mavericks**.
 
 ## 🚀 Key Features
