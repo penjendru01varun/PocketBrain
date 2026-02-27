@@ -243,6 +243,17 @@ KNOWLEDGE_BASE = {
             "Total: ~1.05 seconds, not 50 seconds. 100× efficiency gain.\n\n"
             "For 100,000 conversations? Same O(log n) search with sharded indexes."
         )
+    },
+    "owner_details": {
+        "keywords": ["owner", "developer", "creator", "who made you", "who developed you", "varun", "penjendru"],
+        "answer": (
+            "PocketBrain was developed by **Penjendru Varun**.\n\n"
+            "**Contact Details:**\n"
+            "- **Phone**: +91 8838149983\n"
+            "- **Email**: penjcs127@rmkcet.ac.in\n"
+            "- **Portfolio**: [penjendruvarun.vercel.app](https://penjendruvarun.vercel.app/)\n"
+            "- **LinkedIn**: [linkedin.com/in/penjendruvarun](https://www.linkedin.com/in/penjendruvarun/)"
+        )
     }
 }
 
@@ -252,6 +263,23 @@ def get_smart_response(query):
     # commands simulation
     if "/reset" in query or "/clear" in query or "/emergency override" in query:
         return "System Reset. PocketBrain memory cleared. STOPPING all generic templates. I am ready for your specific technical question."
+
+    # Conversational Flow Simulation
+    if re.search(r'\b(how are you)\b', query):
+        return "Iam fine , how about you"
+        
+    if re.search(r'\b(iam fine|i am fine)\b', query):
+        return "I'm glad to hear that! Would you like to know anything else about my architecture or my creator?"
+
+    if "tell me about yourself" in query:
+        return (
+            "I am PocketBrain, a 100% offline AI assistant designed for extreme privacy. "
+            "I run entirely on your device using Llama-3-8B and specialized NPU optimization. "
+            "I was developed by Penjendru Varun to ensure that your sensitive data never leaves your hardware."
+        )
+
+    if re.search(r'\b(bye)\b', query):
+        return "Bye, Take care about yourself."
 
     # Basic Greetings
     if re.search(r'\b(hi|hello|hey|greetings)\b', query):
